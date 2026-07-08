@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UHY Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <!-- ===== SIDEBAR OVERLAY (Mobile) ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ===== SIDEBAR ===== -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo-placeholder">
+                <img src="C:\Users\Shakeel Computers\Desktop\uhy-management-ui\logo..jpg" alt="UHY Logo" id="sidebarLogo" onerror="this.style.display='none'">
+            </div>
+            <h2>UHY Management System</h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="active" data-page="dashboard" onclick="navigateTo('dashboard')">
+                <i class="fas fa-th-large"></i> Dashboard
+            </li>
+            <li data-page="employees" onclick="navigateTo('employees')">
+                <i class="fas fa-users"></i> Employees
+            </li>
+            <li class="logout" onclick="handleLogout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </li>
+        </ul>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="main-content">
+
+        <!-- ===== HAMBURGER (Mobile) ===== -->
+        <button class="hamburger" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- ===== TOAST ===== -->
+        <div class="toast" id="toast">
+            <i class="fas fa-check-circle"></i>
+            <span id="toastMessage">Employee saved successfully!</span>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ===== PAGE 1: DASHBOARD ===== -->
+        <!-- ============================================ -->
+        <div class="page active" id="page-dashboard">
+            <div class="page-header">
+                <div>
+                    <h1>Dashboard <span class="header-divider">|</span> <span class="page-subtitle">UHY Hassan Naeem & Co.</span></h1>
+                </div>
+                <div class="header-actions">
+                    <div class="admin-badge">
+                        <span class="admin-text">System Administrator</span>
+                        <span class="admin-circle">S</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3 id="totalEmployees">0</h3>
+                    <p>Total Employees</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="activeEmployees">0</h3>
+                    <p>Active Employees</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="onLeave">0</h3>
+                    <p>On Leave</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h3 style="margin-bottom: 15px; font-size: 16px; color: #1a2332;">Recent Employees</h3>
+                <div id="recentEmployees">
+                    <p class="nil-text">No employees added yet. Click "Add New" to get started.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ===== PAGE 2: EMPLOYEES LIST ===== -->
+        <!-- ============================================ -->
+        <div class="page" id="page-employees">
+            <div class="page-header">
+                <div>
+                    <h1>Employees <span class="header-divider">|</span> <span class="page-subtitle">UHY Hassan Naeem & Co.</span></h1>
+                </div>
+                <div class="header-actions">
+                    <div class="admin-badge">
+                        <span class="admin-text">System Administrator</span>
+                        <span class="admin-circle">S</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WHITE BOX ONLY FOR EMPLOYEES PAGE -->
+            <div class="employees-white-box">
+                <div class="employees-toolbar">
+                    <div class="all-employees-label">
+                        <i class="fas fa-users"></i>
+                        <span>All Employees</span>
+                    </div>
+                    <div class="search-add-wrapper">
+                        <div class="search-bar">
+                            <input type="text" id="searchInput" placeholder="Search by name, ID, CNIC..." oninput="filterEmployees()">
+                            <button class="btn btn-primary" onclick="filterEmployees()">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                        <button class="btn btn-primary" onclick="openAddEmployee()">
+                            <i class="fas fa-plus"></i> Add New
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>ID</th>
+                                <th>Department</th>
+                                <th>Designation</th>
+                                <th>Email</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                            <!-- Rows will be injected by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noEmployees" style="display: none; padding: 30px; text-align: center; color: #6b7a93;">
+                    <i class="fas fa-users" style="font-size: 40px; display: block; margin-bottom: 10px; opacity: 0.3;"></i>
+                    No employees found. Click <strong>"Add New"</strong> to create one.
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ===== PAGE 3: EMPLOYEE FORM ===== -->
+        <!-- ============================================ -->
+        <div class="page" id="page-form">
+            <div class="page-header">
+                <div>
+                    <h1 id="formTitle">Add New Employee <span class="header-divider">|</span> <span class="page-subtitle">UHY Hassan Naeem & Co.</span></h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-success" onclick="navigateTo('employees')">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-container">
+                <!-- Tabs -->
+                <div class="form-tabs">
+                    <button class="form-tab active" data-tab="basic" onclick="switchTab('basic')">Basic Info</button>
+                    <button class="form-tab" data-tab="job" onclick="switchTab('job')">UHY Job Data</button>
+                    <button class="form-tab" data-tab="icap" onclick="switchTab('icap')">ICAP Info</button>
+                    <button class="form-tab" data-tab="academics" onclick="switchTab('academics')">Academics</button>
+                    <button class="form-tab" data-tab="contact" onclick="switchTab('contact')">Contact Details</button>
+                    <button class="form-tab" data-tab="salary" onclick="switchTab('salary')">Salary & Banking</button>
+                </div>
+
+                <!-- ===== TAB 1: BASIC INFO ===== -->
+                <div class="tab-content active" id="tab-basic">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Picture</label>
+                            <div class="photo-upload-box" id="photoUploadBox" onclick="document.getElementById('photoInput').click()">
+                                <i class="fas fa-cloud-upload-alt" id="photoIcon"></i>
+                                <span class="upload-text" id="photoText">Click to upload photo</span>
+                                <span class="file-name" id="photoFileName"></span>
+                                <img id="photoPreviewImg" style="display:none; max-width:80px; max-height:80px; border-radius:4px;" alt="Photo">
+                            </div>
+                            <input type="file" id="photoInput" accept="image/*" onchange="uploadPhoto(event)" style="display:none;">
+                        </div>
+                        <div class="form-group">
+                            <label>Staff ID</label>
+                            <input type="text" id="staffId" placeholder="Enter Staff ID">
+                        </div>
+                        <div class="form-group">
+                            <label>Employee Office</label>
+                            <select id="employeeOffice">
+                                <option value="">Select Employee Office</option>
+                                <option value="Islamabad">Islamabad</option>
+                                <option value="Lahore">Lahore</option>
+                                <option value="Karachi">Karachi</option>
+                                <option value="Kabul">Kabul</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="employeeName" placeholder="Enter Name">
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select id="gender">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Designation</label>
+                            <select id="designation">
+                                <option value="">Select Designation</option>
+                                <option value="Partner">Partner</option>
+                                <option value="Director">Director</option>
+                                <option value="Senior Manager">Senior Manager</option>
+                                <option value="Manager 1">Manager 1</option>
+                                <option value="Manager 2">Manager 2</option>
+                                <option value="Assistant Manager 1">Assistant Manager 1</option>
+                                <option value="Assistant Manager 2">Assistant Manager 2</option>
+                                <option value="Supervisor">Supervisor</option>
+                                <option value="Senior Associate">Senior Associate</option>
+                                <option value="Associate">Associate</option>
+                                <option value="Assistant Associate">Assistant Associate</option>
+                                <option value="Support Staff">Support Staff</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select id="department">
+                                <option value="">Select Department</option>
+                                <option value="External Audit">External Audit</option>
+                                <option value="Tax">Tax</option>
+                                <option value="Advisory">Advisory</option>
+                                <option value="IT">IT</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Project">Project</option>
+                                <option value="Client Secondment">Client Secondment</option>
+                                <option value="Book Keeping">Book Keeping</option>
+                                <option value="Internal Audit">Internal Audit</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Line Manager Name</label>
+                            <input type="text" id="lineManager" placeholder="Select Line Manager">
+                        </div>
+                        <div class="form-group">
+                            <label>Contract Type</label>
+                            <select id="contractType">
+                                <option value="">Select Contract Type</option>
+                                <option value="Employee">Employee</option>
+                                <option value="Internee">Internee</option>
+                                <option value="Project Staff">Project Staff</option>
+                                <option value="ACCA/other professional trainee">ACCA/other professional trainee</option>
+                                <option value="Part time employee">Part time employee</option>
+                                <option value="Need based">Need based</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Hometown</label>
+                            <input type="text" id="hometown" placeholder="Enter Hometown">
+                        </div>
+                        <div class="form-group">
+                            <label>Current Place of Stay</label>
+                            <input type="text" id="currentStay" placeholder="Enter Current Place of Stay">
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="status">
+                                <option value="">Select Status</option>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                                <option value="On Leave">On Leave</option>
+                                <option value="Terminated">Terminated</option>
+                                <option value="Probation">Probation</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== TAB 2: UHY JOB DATA ===== -->
+                <div class="tab-content" id="tab-job">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Current Designation Start Date</label>
+                            <input type="date" id="designationStartDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Date of Firm Joining</label>
+                            <input type="date" id="joiningDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Date of Firm Leaving</label>
+                            <input type="date" id="leavingDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Current Department Start Date</label>
+                            <input type="date" id="deptStartDate">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Reporting Partner Name</label>
+                            <input type="text" id="reportingPartner" placeholder="Select Reporting Partner">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== TAB 3: ICAP INFO ===== -->
+                <div class="tab-content" id="tab-icap">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>ICAP Qualification</label>
+                            <select id="icapQualification">
+                                <option value="">Select ICAP Qualification</option>
+                                <option value="CA Finalist">CA Finalist</option>
+                                <option value="CA Inter">CA Inter</option>
+                                <option value="CA Qualified">CA Qualified</option>
+                                <option value="ACCA">ACCA</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>ICAP FTS</label>
+                            <input type="text" id="icapFts" placeholder="Enter ICAP FTS">
+                        </div>
+                        <div class="form-group">
+                            <label>ICAP CRN No</label>
+                            <input type="text" id="icapCrn" placeholder="Enter ICAP CRN No">
+                        </div>
+                        <div class="form-group">
+                            <label>ICAP Membership No</label>
+                            <input type="text" id="icapMembership" placeholder="Enter ICAP Membership No">
+                        </div>
+                        <div class="form-group">
+                            <label>ICAP Membership Date</label>
+                            <input type="date" id="icapMembershipDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Training Duration</label>
+                            <input type="text" id="trainingDuration" placeholder="Enter Training Duration">
+                        </div>
+                        <div class="form-group">
+                            <label>ICAP Training Start Date</label>
+                            <input type="date" id="trainingStartDate">
+                        </div>
+                        <div class="form-group">
+                            <label>ICAP Training End Date</label>
+                            <input type="date" id="trainingEndDate">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== TAB 4: ACADEMICS ===== -->
+                <div class="tab-content" id="tab-academics">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Matric Percentage</label>
+                            <input type="text" id="matricPercentage" placeholder="Enter Matric Percentage">
+                        </div>
+                        <div class="form-group">
+                            <label>FSc Percentage</label>
+                            <input type="text" id="fscPercentage" placeholder="Enter FSc Percentage">
+                        </div>
+                        <div class="form-group">
+                            <label>Other Qualifications</label>
+                            <input type="text" id="otherQualifications" placeholder="Enter Other Qualifications">
+                        </div>
+                        <div class="form-group">
+                            <label>University Name</label>
+                            <input type="text" id="universityName" placeholder="Enter University Name">
+                        </div>
+                        <div class="form-group">
+                            <label>Other Certifications</label>
+                            <input type="text" id="otherCertifications" placeholder="Enter Other Certifications">
+                        </div>
+                        <div class="form-group">
+                            <label>Past Experiences</label>
+                            <input type="text" id="pastExperiences" placeholder="Enter Past Experiences">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== TAB 5: CONTACT DETAILS ===== -->
+                <div class="tab-content" id="tab-contact">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Mobile No</label>
+                            <input type="text" id="mobileNo" placeholder="Enter Mobile No">
+                        </div>
+                        <div class="form-group">
+                            <label>WhatsApp No</label>
+                            <input type="text" id="whatsappNo" placeholder="Enter WhatsApp No">
+                        </div>
+                        <div class="form-group">
+                            <label>Personal Email</label>
+                            <input type="email" id="personalEmail" placeholder="Enter Personal Email">
+                        </div>
+                        <div class="form-group">
+                            <label>UHY Email 1</label>
+                            <input type="email" id="uhyEmail1" placeholder="Enter UHY Email 1">
+                        </div>
+                        <div class="form-group">
+                            <label>UHY Email 2</label>
+                            <input type="email" id="uhyEmail2" placeholder="Enter UHY Email 2">
+                        </div>
+                        <div class="form-group">
+                            <label>Teams User ID</label>
+                            <input type="text" id="teamsUserId" placeholder="Enter Teams User ID">
+                        </div>
+                        <div class="form-group">
+                            <label>UHY System User ID</label>
+                            <input type="text" id="uhySystemUserId" placeholder="Enter UHY System User ID">
+                        </div>
+                        <div class="form-group">
+                            <label>Parent/Guardian/Next of Kin Name</label>
+                            <input type="text" id="nextOfKin" placeholder="Enter Next of Kin Name">
+                        </div>
+                        <div class="form-group">
+                            <label>Relationship with Next of Kin</label>
+                            <select id="relationship">
+                                <option value="">Select Relationship</option>
+                                <option value="Father">Father</option>
+                                <option value="Mother">Mother</option>
+                                <option value="Spouse">Spouse</option>
+                                <option value="Sibling">Sibling</option>
+                                <option value="Guardian">Guardian</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Next of Kin Contact No</label>
+                            <input type="text" id="nextOfKinContact" placeholder="Enter Next of Kin Contact No">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== TAB 6: SALARY & BANKING ===== -->
+                <div class="tab-content" id="tab-salary">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Bank Name</label>
+                            <input type="text" id="bankName" placeholder="Enter Bank Name">
+                        </div>
+                        <div class="form-group">
+                            <label>Bank IBAN Number</label>
+                            <input type="text" id="ibanNumber" placeholder="Enter Bank IBAN Number">
+                        </div>
+                        <div class="form-group">
+                            <label>Current Salary/Stipend</label>
+                            <input type="text" id="currentSalary" placeholder="Enter Current Salary/Stipend">
+                        </div>
+                        <div class="form-group">
+                            <label>Salary/Stipend Change Date</label>
+                            <input type="date" id="salaryChangeDate">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Other Benefits</label>
+                            <input type="text" id="otherBenefits" placeholder="Enter Other Benefits">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button class="btn btn-success" onclick="saveEmployee()">
+                        <i class="fas fa-save"></i> Save Employee
+                    </button>
+                    <button class="btn btn-outline" onclick="navigateTo('employees')">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ===== PAGE 4: VIEW EMPLOYEE ===== -->
+        <!-- ============================================ -->
+        <div class="page" id="page-view">
+            <div class="page-header">
+                <div>
+                    <h1>Employee Details <span class="header-divider">|</span> <span class="page-subtitle">UHY Hassan Naeem & Co.</span></h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-success" onclick="navigateTo('employees')">
+                        <i class="fas fa-arrow-left"></i> Back to Employees
+                    </button>
+                </div>
+            </div>
+
+            <div class="view-employee-card" id="viewEmployeeContent">
+                <!-- Will be filled by JavaScript -->
+            </div>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <div class="footer">
+            © 2026 UHY Hassan Naeem & Co. Chartered Accountants | All Rights Reserved
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
